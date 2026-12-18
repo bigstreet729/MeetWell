@@ -1,3 +1,4 @@
+-- Safe to run more than once.
 -- Lookingfor: "Looking for" prompts with a timer, "I'm in" replies, and matching.
 --
 -- A prompt is open until its timer runs out (or its owner closes it). While it
@@ -9,7 +10,7 @@
 -- ---------------------------------------------------------------------------
 -- Areas with map coordinates, for distances.
 -- ---------------------------------------------------------------------------
-create table public.areas (
+create table if not exists public.areas (
   name text primary key,
   lat double precision not null,
   lng double precision not null
@@ -31,13 +32,15 @@ insert into public.areas (name, lat, lng) values
   ('Sadashivanagar', 13.0068, 77.5813), ('Sarjapur Road', 12.9010, 77.6870),
   ('Shivajinagar', 12.9857, 77.6057), ('Ulsoor', 12.9817, 77.6200),
   ('Vijayanagar', 12.9719, 77.5300), ('Whitefield', 12.9698, 77.7500),
-  ('Yelahanka', 13.1007, 77.5963), ('Yeshwanthpur', 13.0285, 77.5409);
+  ('Yelahanka', 13.1007, 77.5963), ('Yeshwanthpur', 13.0285, 77.5409)
+on conflict (name) do nothing;
 
 -- One area was renamed in the app's list.
 update public.profiles set home_area = 'MG Road' where home_area = 'MG Road / CBD';
 update public.profiles set work_area = 'MG Road' where work_area = 'MG Road / CBD';
 
 alter table public.areas enable row level security;
+drop policy if exists "Anyone signed in can read areas" on public.areas;
 create policy "Anyone signed in can read areas" on public.areas
   for select to authenticated using (true);
 
@@ -56,12 +59,12 @@ as $$
 $$;
 
 -- Sample (made-up) profiles are marked so they can be removed in one go.
-alter table public.profiles add column is_sample boolean not null default false;
+alter table public.profiles add column if not exists is_sample boolean not null default false;
 
 -- ---------------------------------------------------------------------------
 -- looking_for: the prompts people post.
 -- ---------------------------------------------------------------------------
-create table public.looking_for (
+create table if not exists public.looking_for (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles (id) on delete cascade,
   body text not null check (char_length(body) between 3 and 280),
@@ -80,26 +83,30 @@ create table public.looking_for (
   check (expires_at > created_at and expires_at <= created_at + interval '7 days')
 );
 
-create index looking_for_open_idx on public.looking_for (expires_at) where closed_at is null;
-create index looking_for_user_idx on public.looking_for (user_id);
+create index if not exists looking_for_open_idx on public.looking_for (expires_at) where closed_at is null;
+create index if not exists looking_for_user_idx on public.looking_for (user_id);
 
 alter table public.looking_for enable row level security;
 
+drop policy if exists "See own and open prompts" on public.looking_for;
 create policy "See own and open prompts" on public.looking_for
   for select to authenticated
   using ((select auth.uid()) = user_id or (closed_at is null and expires_at > now()));
+drop policy if exists "Post own prompts" on public.looking_for;
 create policy "Post own prompts" on public.looking_for
   for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "Change own prompts" on public.looking_for;
 create policy "Change own prompts" on public.looking_for
   for update to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "Delete own prompts" on public.looking_for;
 create policy "Delete own prompts" on public.looking_for
   for delete to authenticated using ((select auth.uid()) = user_id);
 
 -- ---------------------------------------------------------------------------
 -- looking_for_replies: "I'm in" replies, allowed only while the timer runs.
 -- ---------------------------------------------------------------------------
-create table public.looking_for_replies (
+create table if not exists public.looking_for_replies (
   id bigint generated always as identity primary key,
   post_id bigint not null references public.looking_for (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -110,8 +117,10 @@ create table public.looking_for_replies (
 
 alter table public.looking_for_replies enable row level security;
 
+drop policy if exists "See own replies" on public.looking_for_replies;
 create policy "See own replies" on public.looking_for_replies
   for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Reply to open prompts of others" on public.looking_for_replies;
 create policy "Reply to open prompts of others" on public.looking_for_replies
   for insert to authenticated
   with check (
@@ -122,13 +131,15 @@ create policy "Reply to open prompts of others" on public.looking_for_replies
         and p.closed_at is null and p.expires_at > now()
     )
   );
+drop policy if exists "Take back own replies" on public.looking_for_replies;
 create policy "Take back own replies" on public.looking_for_replies
   for delete to authenticated using ((select auth.uid()) = user_id);
 
 -- ---------------------------------------------------------------------------
 -- Profile photos: any signed-in person may view them (verified profiles).
 -- ---------------------------------------------------------------------------
-drop policy "Read own selfie" on storage.objects;
+drop policy if exists "Read own selfie" on storage.objects;
+drop policy if exists "Signed-in people can see selfies" on storage.objects;
 create policy "Signed-in people can see selfies" on storage.objects
   for select to authenticated using (bucket_id = 'avatars');
 
