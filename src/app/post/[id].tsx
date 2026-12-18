@@ -8,15 +8,16 @@ import { Button, ErrorText, Loading, Screen } from '@/components/ui';
 import { ACTIVITIES, AREAS, CATEGORIES, FREE_SLOTS, label } from '@/lib/options';
 import { supabase } from '@/lib/supabase';
 import { timeLeft, useNow } from '@/lib/time';
-import type { LookingFor, Match, Reply } from '@/lib/types';
+import type { LookingFor, Reply } from '@/lib/types';
 
-// One of my prompts: its timer, who replied, and the best matches.
+// One of my prompts: its timer, how many people it reached, and who replied.
+// The people it matched stay private until they reply.
 export default function PromptDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = Number(id);
   const now = useNow();
   const [post, setPost] = useState<LookingFor | null>(null);
-  const [matches, setMatches] = useState<Match[]>([]);
+  const [reach, setReach] = useState<number | null>(null);
   const [replies, setReplies] = useState<Reply[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,13 +27,13 @@ export default function PromptDetail() {
     setError('');
     const [p, m, r] = await Promise.all([
       supabase.from('looking_for').select('*').eq('id', postId).single(),
-      supabase.rpc('match_looking_for', { p_post_id: postId, p_limit: 20 }),
+      supabase.rpc('looking_for_reach', { p_post_id: postId }),
       supabase.rpc('looking_for_replies_for', { p_post_id: postId }),
     ]);
     const err = p.error ?? m.error ?? r.error;
     if (err) setError(err.message);
     setPost((p.data as LookingFor | null) ?? null);
-    setMatches((m.data as Match[] | null) ?? []);
+    setReach(typeof m.data === 'number' ? m.data : null);
     setReplies((r.data as Reply[] | null) ?? []);
   }, [postId]);
 
@@ -84,6 +85,14 @@ export default function PromptDetail() {
         <Text style={styles.meta}>{details.join(' · ')}</Text>
       </View>
 
+      {reach != null && (
+        <Text style={styles.reach}>
+          {reach === 0
+            ? 'No one matches this yet. Try naming an activity, or a wider area.'
+            : `Shown privately to ${reach} ${reach === 1 ? 'person' : 'people'} who match. You'll see someone here only if they reply.`}
+        </Text>
+      )}
+
       <ErrorText>{error}</ErrorText>
 
       <View style={styles.section}>
@@ -92,7 +101,7 @@ export default function PromptDetail() {
         </Text>
         {replies.length === 0 ? (
           <Text style={styles.meta}>
-            {isOpen ? 'No replies yet. People nearby can see your prompt until the timer ends.' : 'No one replied.'}
+            {isOpen ? 'No replies yet. People who match can reply until the timer ends.' : 'No one replied.'}
           </Text>
         ) : (
           replies.map((r) => (
@@ -113,31 +122,6 @@ export default function PromptDetail() {
         )}
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle} accessibilityRole="header">
-          Best matches ({matches.length})
-        </Text>
-        {matches.length === 0 ? (
-          <Text style={styles.meta}>
-            No matches yet. Try naming an activity, or widen how far you'll travel in your profile.
-          </Text>
-        ) : (
-          matches.map((m) => (
-            <View key={m.user_id} style={styles.row}>
-              <Avatar name={m.first_name} photoPath={m.photo_path} />
-              <View style={styles.flex}>
-                <Text style={styles.name}>
-                  {m.first_name}
-                  {m.age ? `, ${m.age}` : ''}
-                  {m.home_area ? ` · ${m.home_area}` : ''}
-                </Text>
-                <Text style={styles.meta}>{m.reasons.join(' · ')}</Text>
-              </View>
-              <Text style={styles.score}>Score {m.score}</Text>
-            </View>
-          ))
-        )}
-      </View>
     </Screen>
   );
 }
@@ -152,5 +136,5 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 16, fontWeight: '600', color: colors.text },
-  score: { fontSize: 13, color: colors.muted, fontWeight: '600' },
+  reach: { fontSize: 15, color: colors.text, lineHeight: 21 },
 });

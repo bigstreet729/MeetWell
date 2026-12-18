@@ -67,7 +67,7 @@ export default function NewPrompt() {
         </>
       }
     >
-      <Title subtitle="Say what, where and when. People can reply until your timer runs out.">
+      <Title subtitle="Say what, where and when. Only people who match will see it, and they can reply until your timer runs out.">
         What are you looking for?
       </Title>
       <Field

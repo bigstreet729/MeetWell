@@ -44,19 +44,10 @@ export type FeedItem = {
   age: number | null;
   photo_path: string | null;
   distance_km: number | null;
+  reasons: string[];
   replied: boolean;
 };
 
-export type Match = {
-  user_id: string;
-  first_name: string;
-  age: number | null;
-  home_area: string | null;
-  distance_km: number | null;
-  photo_path: string | null;
-  score: number;
-  reasons: string[];
-};
 
 export type Reply = {
   user_id: string;

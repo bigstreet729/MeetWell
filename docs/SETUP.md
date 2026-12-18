@@ -25,6 +25,7 @@ When Claude adds a new file to `supabase/migrations/`, run just that file the
 same way (SQL Editor, paste, Run), in date order. Each file only needs to run once.
 
 - `20261218180000_looking_for.sql`: prompts with a timer, "I'm in" replies, matching.
+- `20261218190000_private_matches.sql`: matches stay private; prompts show only to people who match.
 
 ### Sample people to match against (optional)
 

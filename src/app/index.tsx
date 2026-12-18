@@ -117,7 +117,7 @@ export default function Home() {
               <Text style={styles.body}>{p.body}</Text>
               <Text style={styles.meta}>
                 {open(p) ? timeLeft(p.expires_at, now) : p.closed_at ? 'Closed' : 'Ended'} ·{' '}
-                {replyCounts[p.id] ?? 0} {replyCounts[p.id] === 1 ? 'reply' : 'replies'} · See matches
+                {replyCounts[p.id] ?? 0} {replyCounts[p.id] === 1 ? 'reply' : 'replies'}
               </Text>
             </Pressable>
           ))}
@@ -125,9 +125,11 @@ export default function Home() {
       )}
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Happening near you</Text>
+        <Text style={styles.sectionTitle}>Looking for someone like you</Text>
         {feed.length === 0 ? (
-          <Text style={styles.meta}>Nothing open right now. Post the first prompt!</Text>
+          <Text style={styles.meta}>
+            When someone nearby posts a prompt that fits your interests, it shows up here.
+          </Text>
         ) : (
           feed.map((f) => (
             <View key={f.post_id} style={styles.card}>
@@ -150,6 +152,7 @@ export default function Home() {
               <Text style={styles.meta}>
                 {[label(CATEGORIES, f.category), label(FREE_SLOTS, f.when_slot)].filter(Boolean).join(' · ')}
               </Text>
+              {f.reasons?.length ? <Text style={styles.why}>Why you: {f.reasons.join(' · ')}</Text> : null}
               {f.replied ? (
                 <Button title="You're in. Tap to undo" variant="secondary" onPress={() => unreply(f.post_id)} />
               ) : (
@@ -181,5 +184,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '600', color: colors.text },
   body: { fontSize: 17, color: colors.text, lineHeight: 23 },
   meta: { fontSize: 14, color: colors.muted },
+  why: { fontSize: 14, color: colors.accent },
   timer: { fontSize: 13, color: colors.accent, fontWeight: '600' },
 });
