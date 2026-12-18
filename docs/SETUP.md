@@ -41,6 +41,8 @@ the app its two Supabase values. Part 4 runs the app on your phone.
 
 ## Part 3: Give the app its Supabase address and public key
 
+**Done:** the `.env` file in this repo already holds them. Only redo this if the project changes.
+
 1. In the sidebar, click **Project Settings** (gear icon), then **Data API**.
    Copy the **Project URL** (looks like `https://abcd1234.supabase.co`).
 2. Click **API Keys**. Copy the **publishable** key (starts with
