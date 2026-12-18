@@ -293,3 +293,6 @@ revoke execute on function public.looking_for_replies_for(bigint) from public, a
 grant execute on function public.match_looking_for(bigint, int) to authenticated;
 grant execute on function public.looking_for_feed(int) to authenticated;
 grant execute on function public.looking_for_replies_for(bigint) to authenticated;
+
+-- Tell the API about the new tables right away.
+notify pgrst, 'reload schema';
