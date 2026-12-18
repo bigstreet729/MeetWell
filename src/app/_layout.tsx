@@ -23,6 +23,8 @@ function RootStack() {
       <Stack.Protected guard={signedIn && onboarded}>
         <Stack.Screen name="index" />
         <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="post/new" />
+        <Stack.Screen name="post/[id]" />
       </Stack.Protected>
     </Stack>
   );

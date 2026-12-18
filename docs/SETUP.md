@@ -19,6 +19,22 @@ the app its two Supabase values. Part 4 runs the app on your phone.
    `profiles`, `interests` and `stories`. Under **Storage** you should see an
    `avatars` bucket.
 
+### Updates to the database
+
+When Claude adds a new file to `supabase/migrations/`, run just that file the
+same way (SQL Editor, paste, Run), in date order. Each file only needs to run once.
+
+- `20261218180000_looking_for.sql`: prompts with a timer, "I'm in" replies, matching.
+
+### Sample people to match against (optional)
+
+`supabase/seed/sample_profiles.sql` adds about 100 made-up Bengaluru profiles
+(run it after the migrations). They can't sign in. To remove them later, run:
+
+```
+delete from auth.users where id in (select id from public.profiles where is_sample);
+```
+
 ## Part 2: Turn on phone sign-in
 
 1. In the sidebar, click **Authentication**, then **Sign In / Providers**.

@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,11 +16,27 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from './theme';
 
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Screen({
+  children,
+  footer,
+  refreshing,
+  onRefresh,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+}) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
+          }
+        >
           {children}
         </ScrollView>
         {footer ? <View style={styles.footer}>{footer}</View> : null}

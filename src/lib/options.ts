@@ -14,10 +14,12 @@ export const LANGUAGES: string[] = [
   'English', 'Kannada', 'Hindi', 'Tamil', 'Telugu', 'Malayalam', 'Marathi', 'Bengali', 'Urdu',
 ];
 
+// Must match the names in the public.areas table (see supabase/migrations).
 export const AREAS: string[] = [
-  'BTM Layout', 'Banashankari', 'Bannerghatta Road', 'Basavanagudi', 'Bellandur', 'Electronic City',
-  'Hebbal', 'HSR Layout', 'Indiranagar', 'Jayanagar', 'JP Nagar', 'Kalyan Nagar', 'Koramangala',
-  'Malleshwaram', 'Marathahalli', 'MG Road / CBD', 'Rajajinagar', 'RT Nagar', 'Sarjapur Road',
+  'Banashankari', 'Bannerghatta Road', 'Basavanagudi', 'Bellandur', 'BTM Layout', 'Cooke Town', 'Domlur',
+  'Electronic City', 'Frazer Town', 'Hebbal', 'Hennur', 'HSR Layout', 'Indiranagar', 'Jayanagar', 'JP Nagar',
+  'Kalyan Nagar', 'Kanakapura Road', 'Koramangala', 'Malleshwaram', 'Marathahalli', 'MG Road', 'Rajajinagar',
+  'Richmond Town', 'RT Nagar', 'Sadashivanagar', 'Sarjapur Road', 'Shivajinagar', 'Ulsoor', 'Vijayanagar',
   'Whitefield', 'Yelahanka', 'Yeshwanthpur',
 ];
 
@@ -47,6 +49,14 @@ export const ACTIVITIES: Activity[] = [
   { id: 'yoga', label: 'Yoga', sport: true },
   { id: 'trekking', label: 'Trekking', sport: true },
   { id: 'board_games', label: 'Board games' },
+  { id: 'chess', label: 'Chess' },
+  { id: 'quizzing', label: 'Quizzing' },
+  { id: 'dance', label: 'Dance' },
+  { id: 'cooking', label: 'Cooking' },
+  { id: 'baking', label: 'Baking' },
+  { id: 'standup', label: 'Stand-up comedy' },
+  { id: 'writing', label: 'Writing' },
+  { id: 'gardening', label: 'Gardening' },
   { id: 'gigs', label: 'Gigs / live music' },
   { id: 'movies', label: 'Movies' },
   { id: 'cafes', label: 'Cafés' },
@@ -94,3 +104,32 @@ export const STORY_PROMPTS: { id: string; label: string; placeholder: string }[]
   { id: 'new_to_blr', label: "I'm new to Bengaluru and…", placeholder: 'Or: I grew up here and know…' },
   { id: 'been_through', label: "Something I've been through…", placeholder: 'A move, a career change, a first marathon…' },
 ];
+
+export const CATEGORIES: Option[] = [
+  { id: 'activity_partner', label: 'Activity' },
+  { id: 'friends', label: 'Hangout' },
+  { id: 'groups', label: 'Group' },
+  { id: 'flatmate', label: 'Flatmate' },
+  { id: 'help', label: 'Help' },
+  { id: 'tickets', label: 'Tickets' },
+];
+
+// How long a prompt stays open for replies.
+export const TIMERS: { hours: number; label: string }[] = [
+  { hours: 2, label: '2 hours' },
+  { hours: 6, label: '6 hours' },
+  { hours: 24, label: '1 day' },
+  { hours: 72, label: '3 days' },
+];
+
+export const PROMPT_EXAMPLES: string[] = [
+  'Badminton doubles in HSR after work',
+  'Someone to run with at Cubbon Park on Sunday morning',
+  'Board games night in Koramangala this weekend',
+  'Flatmate for a 2BHK near BTM',
+  'Spare ticket for a gig on Saturday',
+  'Help moving a sofa in Indiranagar',
+];
+
+export const label = (list: Option[], id: string | null | undefined) =>
+  list.find((o) => o.id === id)?.label ?? '';
